@@ -1,1 +1,1 @@
-window.API_BASE = "https://YOUR-REAL-ADDRESS.onrender.com";
+window.API_BASE = "https://touristshield-api-iso2.onrender.com";
