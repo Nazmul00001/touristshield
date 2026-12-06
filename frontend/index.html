@@ -193,9 +193,9 @@ if(API){
  B.signup=()=>{const f=$('#sg');
   if(f)f.onsubmit=async e=>{e.preventDefault();const er=$('#se');er.textContent='';try{const ph=$('#sp').value.trim();
    const d=await api('/auth/register',{method:'POST',body:JSON.stringify({name:$('#sn').value.trim(),phone:ph,password:$('#sw').value,language:S.lang==='bn'?'bn':'en',role:($('#sgd')&&$('#sgd').checked)?'guide':'tourist',accept_terms:$('#st').checked})});
-   S.phone=ph;S.step='otp';render();if(d.dev_otp)toast('Dev mode code: '+d.dev_otp)}catch(x){er.textContent=x.message}};
+   S.phone=ph;S.step='otp';render();if(d.dev_otp){const c=$('#oc');if(c)c.value=d.dev_otp;toast('Dev mode code: '+d.dev_otp)}}catch(x){er.textContent=x.message}};
   const o=$('#of');if(o){o.insertAdjacentHTML('beforeend','<button type="button" class="ch" id="rsd">Send a new code</button>');
-   $('#rsd').onclick=async()=>{try{const d=await api('/auth/resend-otp',{method:'POST',body:JSON.stringify({phone:S.phone})});toast(d.dev_otp?'Dev mode code: '+d.dev_otp:'A new code was sent')}catch(x){$('#oe').textContent=x.message}};
+   $('#rsd').onclick=async()=>{try{const d=await api('/auth/resend-otp',{method:'POST',body:JSON.stringify({phone:S.phone})});const c=$('#oc');if(c)c.value=d.dev_otp?d.dev_otp:c.value;toast(d.dev_otp?'Dev mode code: '+d.dev_otp:'A new code was sent')}catch(x){$('#oe').textContent=x.message}};
    o.onsubmit=async e=>{e.preventDefault();$('#oe').textContent='';try{after(await api('/auth/verify-otp',{method:'POST',body:JSON.stringify({phone:S.phone,code:$('#oc').value.trim()})}))}catch(x){$('#oe').textContent=x.message}}}};
  B.search=()=>{let tm;const draw=async()=>{S.q=$('#q2').value.trim();const p=new URLSearchParams();if(S.q)p.set('area',S.q);if($('#lg').value)p.set('language',$('#lg').value);if(+$('#mr').value)p.set('min_rating',$('#mr').value);p.set('sort',$('#so').value);
   try{const d=await api('/guides?'+p);$('#res').innerHTML=d.items.length?d.items.map(g=>card(keep(g))).join(''):'<p class="mu">No guides match. Try a wider area or fewer filters.</p>'}catch(x){$('#res').innerHTML='<p class="err">'+esc(x.message)+'</p>'}};
