@@ -20,6 +20,8 @@ main{max-width:480px;margin:0 auto;padding:24px 16px}
 <div id="out" aria-live="polite"><p class="mu">Loading…</p></div>
 <p class="mu">This page shows a traveler's last known position while their trip is active. It stops working when the trip ends.</p>
 </main>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const API=(window.API_BASE||'').replace(/\/$/,''),tok=new URLSearchParams(location.search).get('t')||'',out=document.getElementById('out');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,7 +32,7 @@ async function load(){
   const d=await r.json(),l=d.location;
   out.innerHTML=(d.sos_active?'<div class="card sos">SOS: '+esc(d.traveler)+' pressed the SOS button. Please try to call them, and call 999 if you cannot reach them.</div>':'')+
    '<div class="card"><b>'+esc(d.traveler)+'</b> is on a trip.<p class="mu">Last check-in: '+when(d.last_check_in_at)+'</p></div>'+
-   '<div class="card">'+(l?'<b>Last known location</b><p class="mu">Updated '+when(l.recorded_at)+'</p><a href="https://www.openstreetmap.org/?mlat='+l.latitude+'&mlon='+l.longitude+'#map=15/'+l.latitude+'/'+l.longitude+'" target="_blank" rel="noopener">Open in OpenStreetMap ('+Number(l.latitude).toFixed(4)+', '+Number(l.longitude).toFixed(4)+')</a>':d.location_shared?'<b>No location received yet.</b><p class="mu">The phone may be out of signal.</p>':'<b>The traveler chose not to share their location.</b>')+'</div>'
- }catch(e){out.innerHTML='<div class="card"><b>Cannot reach the server.</b><p class="mu">Check your connection and try again.</p></div>'}}
+   '<div class="card">'+(l?'<b>Last known location</b><p class="mu">Updated '+when(l.recorded_at)+'</p><div id="map" style="height:280px;border-radius:12px;margin:12px 0"></div><a href="https://www.openstreetmap.org/?mlat='+l.latitude+'&mlon='+l.longitude+'#map=15/'+l.latitude+'/'+l.longitude+'" target="_blank" rel="noopener">Open in OpenStreetMap ('+Number(l.latitude).toFixed(4)+', '+Number(l.longitude).toFixed(4)+')</a>':d.location_shared?'<b>No location received yet.</b><p class="mu">The phone may be out of signal.</p>':'<b>The traveler chose not to share their location.</b>')+'</div>'
+ ;if(l&&window.L&&document.getElementById('map')){const m=L.map('map').setView([Number(l.latitude),Number(l.longitude)],15);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(m);L.marker([Number(l.latitude),Number(l.longitude)]).addTo(m)}}catch(e){out.innerHTML='<div class="card"><b>Cannot reach the server.</b><p class="mu">Check your connection and try again.</p></div>'}}
 load();setInterval(load,15000);
 </script></body></html>
